@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no"/>
+<title>Vidcrew</title>
+<style>
+:root{
+  --red:#E63B2E;--gold:#C9A84C;--green:#2ECC71;
+  --bg:#080808;--bg2:#101010;--bg3:#161616;
+  --border:#1e1e1e;--text:#F0EDE8;--muted:#555;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{background:var(--bg);color:var(--text);font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;min-height:100vh;overflow-x:hidden;}
+.view{display:none;min-height:100vh;}
+.view.active{display:block;}
+
+/* ── LOGIN ── */
+#v-login{background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 24px;min-height:100vh;}
+.login-logo{width:64px;height:64px;background:var(--red);border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:28px;margin-bottom:20px;box-shadow:0 0 40px rgba(230,59,46,0.3);}
+.login-title{font-size:32px;font-weight:900;letter-spacing:-0.5px;margin-bottom:6px;}
+.login-sub{font-size:14px;color:var(--muted);margin-bottom:48px;text-align:center;}
+.btn-google{width:100%;max-width:320px;padding:16px 20px;background:#fff;color:#333;border:none;border-radius:14px;font-size:15px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:12px;transition:transform 0.1s,box-shadow 0.2s;}
+.btn-google:active{transform:scale(0.97);}
+.btn-google:hover{box-shadow:0 4px 20px rgba(255,255,255,0.15);}
+.g-icon{width:22px;height:22px;}
+.login-note{font-size:11px;color:var(--muted);margin-top:20px;text-align:center;max-width:260px;line-height:1.6;}
+
+/* ── SHELL ── */
+#shell{display:none;flex-direction:column;min-height:100vh;}
+#shell.active{display:flex;}
+.topbar{position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(8,8,8,0.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;}
+.tb-logo{display:flex;align-items:center;gap:10px;}
+.tb-ic{width:32px;height:32px;background:var(--red);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:15px;}
+.tb-name{font-size:17px;font-weight:900;letter-spacing:-0.3px;}
+.tb-right{display:flex;align-items:center;gap:10px;}
+.role-badge{padding:3px 10px;border-radius:100px;font-size:10px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;}
+.rb-client{background:rgba(46,204,113,0.15);color:var(--green);border:1px solid rgba(46,204,113,0.3);}
+.rb-editor{background:rgba(201,168,76,0.15);color:var(--gold);border:1px solid rgba(201,168,76,0.3);}
+.rb-admin{background:rgba(230,59,46,0.15);color:var(--red);border:1px solid rgba(230,59,46,0.3);}
+.avatar{width:32px;height:32px;border-radius:50%;object-fit:cover;border:2px solid var(--border);cursor:pointer;}
+.main{margin-top:57px;margin-bottom:70px;padding:0;}
+
+/* ── BOTTOM NAV ── */
+.bnav{position:fixed;bottom:0;left:0;right:0;z-index:100;background:rgba(8,8,8,0.95);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--border);display:flex;height:70px;}
+.bn-item{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;transition:opacity 0.15s;opacity:0.4;}
+.bn-item.on{opacity:1;}
+.bn-ic{font-size:22px;line-height:1;}
+.bn-lb{font-size:10px;font-weight:700;letter-spacing:0.03em;}
+
+/* ── CARDS & LAYOUT ── */
+.page{padding:16px;}
+.page-title{font-size:24px;font-weight:900;letter-spacing:-0.5px;margin-bottom:4px;}
+.page-sub{font-size:13px;color:var(--muted);margin-bottom:20px;}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:16px;margin-bottom:12px;}
+.card-sm{background:var(--bg3);border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:8px;}
+.section-label{font-size:10px;font-weight:800;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);margin-bottom:10px;}
+.divider{height:1px;background:var(--border);margin:14px 0;}
+
+/* ── BUTTONS ── */
+.btn{width:100%;padding:14px;border:none;border-radius:13px;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit;transition:transform 0.1s,opacity 0.2s;margin-bottom:8px;letter-spacing:0.02em;}
+.btn:active{transform:scale(0.97);}
+.btn:disabled{opacity:0.35;cursor:not-allowed;}
+.btn-primary{background:var(--red);color:#fff;}
+.btn-gold{background:linear-gradient(135deg,var(--gold),#a8852e);color:#fff;}
+.btn-green{background:var(--green);color:#fff;}
+.btn-ghost{background:transparent;color:var(--text);border:1.5px solid #2a2a2a;}
+.btn-sm{padding:9px 16px;font-size:12px;border-radius:10px;width:auto;margin:0;}
+
+/* ── INPUTS ── */
+.inp{width:100%;background:#141414;border:1.5px solid #222;border-radius:12px;padding:12px 14px;color:var(--text);font-family:inherit;font-size:14px;outline:none;display:block;margin-bottom:10px;transition:border-color 0.2s;}
+.inp:focus{border-color:var(--red);}
+select.inp{cursor:pointer;-webkit-appearance:none;}
+textarea.inp{resize:none;}
+.inp-label{font-size:12px;color:var(--muted);font-weight:600;margin-bottom:5px;}
+
+/* ── STATUS PILLS ── */
+.pill{padding:4px 12px;border-radius:100px;font-size:10px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;display:inline-flex;align-items:center;gap:5px;}
+.p-pending{background:rgba(243,156,18,0.12);color:#F39C12;border:1px solid rgba(243,156,18,0.25);}
+.p-active{background:rgba(230,59,46,0.12);color:var(--red);border:1px solid rgba(230,59,46,0.25);}
+.p-review{background:rgba(201,168,76,0.12);color:var(--gold);border:1px solid rgba(201,168,76,0.25);}
+.p-done{background:rgba(46,204,113,0.12);color:var(--green);border:1px solid rgba(46,204,113,0.25);}
+.p-live{background:rgba(230,59,46,0.2);color:var(--red);border:1px solid var(--red);animation:livepulse 1.5s infinite;}
+@keyframes livepulse{0%,100%{opacity:1}50%{opacity:0.6}}
+
+/* ── ORDER CARD ── */
+.order-card{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:16px;margin-bottom:12px;cursor:pointer;transition:border-color 0.2s;}
+.order-card:active{border-color:#333;}
+.oc-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;}
+.oc-title{font-size:15px;font-weight:800;margin-bottom:3px;}
+.oc-type{font-size:12px;color:var(--muted);}
+.oc-bar{height:4px;background:#1a1a1a;border-radius:100px;overflow:hidden;margin-bottom:8px;}
+.oc-fill{height:100%;border-radius:100px;background:linear-gradient(90deg,var(--red),var(--gold));transition:width 0.5s;}
+.oc-bottom{display:flex;justify-content:space-between;align-items:center;}
+.oc-editor{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);}
+.oc-av{width:22px;height:22px;border-radius:50%;background:var(--bg3);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;}
+
+/* ── PROGRESS STEPS ── */
+.steps{display:flex;gap:0;margin-bottom:20px;}
+.step{flex:1;display:flex;flex-direction:column;align-items:center;position:relative;}
+.step:not(:last-child)::after{content:'';position:absolute;top:14px;left:50%;width:100%;height:2px;background:#1a1a1a;z-index:0;}
+.step.done:not(:last-child)::after{background:var(--green);}
+.step-dot{width:28px;height:28px;border-radius:50%;background:#1a1a1a;border:2px solid #2a2a2a;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;position:relative;z-index:1;margin-bottom:5px;}
+.step.done .step-dot{background:var(--green);border-color:var(--green);color:#fff;}
+.step.active .step-dot{background:var(--red);border-color:var(--red);color:#fff;}
+.step-lb{font-size:9px;font-weight:700;color:var(--muted);text-align:center;letter-spacing:0.04em;text-transform:uppercase;}
+.step.active .step-lb,.step.done .step-lb{color:var(--text);}
+
+/* ── LIVE SESSION ── */
+.live-bar{background:var(--red);padding:10px 16px;display:flex;align-items:center;justify-content:space-between;}
+.live-bar-left{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;}
+.live-dot{width:8px;height:8px;border-radius:50%;background:#fff;animation:livepulse 1s infinite;}
+#jitsi-container{width:100%;height:calc(100vh - 140px);background:#000;}
+#jitsi-container iframe{width:100%;height:100%;border:none;}
+
+/* ── FORM STEPS ── */
+.form-step{display:none;}
+.form-step.active{display:block;}
+.step-indicator{display:flex;justify-content:center;gap:8px;margin-bottom:24px;}
+.si-dot{width:8px;height:8px;border-radius:50%;background:#222;transition:all 0.3s;}
+.si-dot.on{background:var(--red);width:24px;border-radius:4px;}
+
+/* ── PLAN CARDS ── */
+.plan-option{border:2px solid var(--border);border-radius:14px;padding:14px;margin-bottom:10px;cursor:pointer;transition:border-color 0.2s;}
+.plan-option.selected{border-color:var(--red);background:rgba(230,59,46,0.05);}
+.plan-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;}
+.plan-name{font-size:15px;font-weight:800;}
+.plan-price{font-size:18px;font-weight:900;color:var(--red);}
+.plan-desc{font-size:12px;color:var(--muted);}
+
+/* ── CHAT ── */
+.chat-wrap{display:flex;flex-direction:column;height:calc(100vh - 200px);}
+.chat-msgs{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px;}
+.msg{max-width:78%;padding:10px 13px;border-radius:16px;font-size:13px;line-height:1.5;}
+.msg-me{align-self:flex-end;background:var(--red);color:#fff;border-radius:16px 16px 4px 16px;}
+.msg-them{align-self:flex-start;background:var(--bg3);border:1px solid var(--border);border-radius:16px 16px 16px 4px;}
+.msg-time{font-size:10px;color:var(--muted);margin-top:3px;}
+.chat-input-wrap{padding:10px 12px;border-top:1px solid var(--border);display:flex;gap:8px;align-items:center;}
+.chat-inp{flex:1;background:#141414;border:1.5px solid #222;border-radius:22px;padding:10px 16px;color:var(--text);font-family:inherit;font-size:14px;outline:none;}
+.chat-inp:focus{border-color:var(--red);}
+.chat-send{width:40px;height:40px;border-radius:50%;background:var(--red);border:none;color:#fff;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+
+/* ── STATS ── */
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;}
+.stat-card{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:14px;text-align:center;}
+.stat-num{font-size:28px;font-weight:900;line-height:1;}
+.stat-lb{font-size:11px;color:var(--muted);margin-top:4px;}
+
+/* ── MISC ── */
+.empty-state{text-align:center;padding:60px 20px;}
+.empty-icon{font-size:48px;margin-bottom:14px;}
+.empty-title{font-size:18px;font-weight:800;margin-bottom:6px;}
+.empty-sub{font-size:13px;color:var(--muted);line-height:1.6;}
+.loader{display:flex;align-items:center;justify-content:center;padding:60px;font-size:13px;color:var(--muted);}
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#222;border:1px solid #333;color:#fff;padding:10px 20px;border-radius:100px;font-size:13px;font-weight:600;z-index:999;opacity:0;transition:opacity 0.3s;white-space:nowrap;}
+.toast.show{opacity:1;}
+.back-btn{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700;color:var(--muted);padding:0 16px;height:44px;cursor:pointer;margin-top:57px;}
+.back-btn:active{opacity:0.6;}
+.hidden{display:none!important;}
+.pu{animation:pu 1.5s infinite;}
+@keyframes pu{0%,100%{opacity:1}50%{opacity:0.3}}
+
+/* ── ADMIN ── */
+.admin-order{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:10px;}
+.ao-top{display:flex;justify-content:space-between;margin-bottom:8px;}
+.ao-actions{display:flex;gap:8px;margin-top:10px;}
+</style>
+</head>
+<body>
+
+<!-- ══════════════ LOGIN ══════════════ -->
+<div class="view active" id="v-login">
+  <div style="text-align:center;">
+    <div class="login-logo">🎬</div>
+    <div class="login-title">Vidcrew</div>
+    <div class="login-sub">Professional video editing,<br>delivered in hours.</div>
+    <button class="btn-google" id="btn-google-login">
+      <svg class="g-icon" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+      Continue with Google
+    </button>
+    <div class="login-note">By continuing you agree to Vidcrew's Terms of Service. Your data is secure and never shared.</div>
+  </div>
+</div>
+
+<!-- ══════════════ MAIN SHELL ══════════════ -->
+<div id="shell">
+  <div class="topbar">
+    <div class="tb-logo">
+      <div class="tb-ic">🎬</div>
+      <div class="tb-name">Vidcrew</div>
+    </div>
+    <div class="tb-right">
+      <span class="role-badge rb-client hidden" id="badge-client">Client</span>
+      <span class="role-badge rb-editor hidden" id="badge-editor">Editor</span>
+      <span class="role-badge rb-admin hidden" id="badge-admin">Admin</span>
+      <img class="avatar" id="user-avatar" src="" alt="" onerror="this.style.display='none'"/>
+    </div>
+  </div>
+  <div class="main" id="main-content"></div>
+  <nav class="bnav" id="bottom-nav"></nav>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- ══════════════ FIREBASE + APP ══════════════ -->
+<script type="module">
+// ────────────────────────────────────────────────────────────
+// FIREBASE CONFIG — Replace with your Firebase project config
+// Get this from: console.firebase.google.com → Project Settings → Your apps
+// ────────────────────────────────────────────────────────────
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyBLo13pCJTWr5CdPQy1FUQ5twnvV0qcK90",
+  authDomain: "vidcrew-7bb3b.firebaseapp.com",
+  projectId: "vidcrew-7bb3b",
+  storageBucket: "vidcrew-7bb3b.firebasestorage.app",
+  messagingSenderId: "22869497944",
+  appId: "1:22869497944:web:17c4630434dd47f3db922d"
+};
+
+// Admin emails — add Romit and Shubh here
+const ADMIN_EMAILS = ['vidcrew2026@gmail.com','romit@gmail.com'];
+// Editor emails — add your editors here
+const EDITOR_EMAILS = [];
+
+// ────────────────────────────────────────────────────────────
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
+import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js';
+import { getFirestore, collection, doc, addDoc, getDoc, getDocs, updateDoc, onSnapshot, query, where, orderBy, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+
+const app = initializeApp(FIREBASE_CONFIG);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+// ─── STATE ───────────────────────────────────────────────────
+let currentUser = null;
+let userRole = 'client';
+let activeOrder = null;
+let activeTab = '';
+let unsubListeners = [];
+
+// ─── UTILS ───────────────────────────────────────────────────
+function $(id){ return document.getElementById(id); }
+function show(id){ $(id).classList.remove('hidden'); }
+function hide(id){ $(id).classList.add('hidden'); }
+function toast(msg){
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2500);
+}
+function fmtDate(ts){ if(!ts) return ''; const d = ts.toDate ? ts.toDate() : new Date(ts); return d.toLocaleDateString('en-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}); }
+function fmtPrice(r){ return '₹'+r.toLocaleString('en-IN'); }
+
+const STATUS_STEPS = ['Submitted','Assigned','In Progress','Review','Delivered'];
+const STATUS_IDX = {'submitted':0,'assigned':1,'in_progress':2,'review':3,'delivered':4};
+const STATUS_LABELS = {'submitted':'Submitted','assigned':'Assigned','in_progress':'In Progress','review':'Review','delivered':'Delivered'};
+const PILL_CLASS = {'submitted':'p-pending','assigned':'p-active','in_progress':'p-active','review':'p-review','delivered':'p-done'};
+
+function pillHtml(status){
+  return `<span class="pill ${PILL_CLASS[status]||'p-pending'}">${STATUS_LABELS[status]||status}</span>`;
+}
+
+// ─── AUTH ─────────────────────────────────────────────────────
+$('btn-google-login').addEventListener('click', async ()=>{
+  try{
+    const provider = new GoogleAuthProvider();
+    await signInWithPopup(auth, provider);
+  }catch(e){ toast('Login failed: '+e.message); }
+});
+
+onAuthStateChanged(auth, async (user)=>{
+  if(user){
+    currentUser = user;
+    // Determine role
+    if(ADMIN_EMAILS.includes(user.email)) userRole = 'admin';
+    else if(EDITOR_EMAILS.includes(user.email)) userRole = 'editor';
+    else {
+      // Check Firestore for role
+      const snap = await getDoc(doc(db,'users',user.uid));
+      if(snap.exists() && snap.data().role) userRole = snap.data().role;
+      else userRole = 'client';
+    }
+    $('v-login').classList.remove('active');
+    $('shell').classList.add('active');
+    setupShell();
+    renderNav();
+    // Set avatar
+    if(user.photoURL) $('user-avatar').src = user.photoURL;
+    // Show role badge
+    ['client','editor','admin'].forEach(r=> hide('badge-'+r));
+    show('badge-'+userRole);
+    // Navigate to home
+    navigateTo(userRole === 'admin' ? 'admin-home' : userRole === 'editor' ? 'editor-jobs' : 'client-home');
+  } else {
+    currentUser = null;
+    $('v-login').classList.add('active');
+    $('shell').classList.remove('active');
+    unsubListeners.forEach(u=>u());
+  }
+});
+
+// ─── NAV ──────────────────────────────────────────────────────
+const CLIENT_NAV = [
+  {id:'client-home',icon:'🏠',label:'Home'},
+  {id:'client-orders',icon:'📦',label:'Orders'},
+  {id:'client-new',icon:'➕',label:'New Order'},
+  {id:'client-chat',icon:'💬',label:'Chat'},
+  {id:'client-profile',icon:'👤',label:'Me'},
+];
+const EDITOR_NAV = [
+  {id:'editor-jobs',icon:'🎬',label:'My Jobs'},
+  {id:'editor-earnings',icon:'💰',label:'Earnings'},
+  {id:'editor-profile',icon:'👤',label:'Me'},
+];
+const ADMIN_NAV = [
+  {id:'admin-home',icon:'⚡',label:'Control'},
+  {id:'admin-revenue',icon:'💰',label:'Revenue'},
+  {id:'admin-team',icon:'👥',label:'Team'},
+  {id:'admin-profile',icon:'👤',label:'Me'},
+];
+
+function renderNav(){
+  const nav = $('bottom-nav');
+  const items = userRole==='admin'?ADMIN_NAV:userRole==='editor'?EDITOR_NAV:CLIENT_NAV;
+  nav.innerHTML = items.map(it=>`
+    <div class="bn-item" data-id="${it.id}" onclick="navigateTo('${it.id}')">
+      <div class="bn-ic">${it.icon}</div>
+      <div class="bn-lb">${it.label}</div>
+    </div>`).join('');
+}
+
+function setNavActive(id){
+  document.querySelectorAll('.bn-item').forEach(el=>{
+    el.classList.toggle('on', el.dataset.id === id);
+  });
+}
+
+function setupShell(){ /* shell is already in HTML */ }
+
+// ─── ROUTER ───────────────────────────────────────────────────
+window.navigateTo = function(page, data={}){
+  activeTab = page;
+  setNavActive(page);
+  const mc = $('main-content');
+
+  if(page==='client-home') renderClientHome(mc);
+  else if(page==='client-orders') renderClientOrders(mc);
+  else if(page==='client-new') renderNewOrder(mc);
+  else if(page==='client-chat') renderClientChat(mc, data);
+  else if(page==='client-profile') renderProfile(mc);
+  else if(page==='order-detail') renderOrderDetail(mc, data.orderId);
+  else if(page==='live-session') renderLiveSession(mc, data);
+  else if(page==='editor-jobs') renderEditorJobs(mc);
+  else if(page==='editor-job-detail') renderEditorJobDetail(mc, data.orderId);
+  else if(page==='editor-earnings') renderEditorEarnings(mc);
+  else if(page==='editor-profile') renderProfile(mc);
+  else if(page==='admin-home') renderAdminHome(mc);
+  else if(page==='admin-revenue') renderAdminRevenue(mc);
+  else if(page==='admin-team') renderAdminTeam(mc);
+  else if(page==='admin-profile') renderProfile(mc);
+};
+
+// ══════════════════════════════════════════════════════════════
+// CLIENT VIEWS
+// ══════════════════════════════════════════════════════════════
+
+async function renderClientHome(mc){
+  mc.innerHTML = `<div class="page">
+    <div class="page-title">Hey ${currentUser.displayName?.split(' ')[0]||'there'} 👋</div>
+    <div class="page-sub">Your video editing dashboard</div>
+    <div id="ch-active"></div>
+    <div id="ch-stats"></div>
+  </div>`;
+
+  // Listen for active orders
+  const q = query(collection(db,'orders'), where('clientId','==',currentUser.uid), where('status','!=','delivered'), orderBy('status'), orderBy('createdAt','desc'));
+  const unsub = onSnapshot(q, snap=>{
+    const active = $('ch-active');
+    if(!active) return;
+    if(snap.empty){
+      active.innerHTML = `<div class="card" style="text-align:center;padding:30px;">
+        <div style="font-size:36px;margin-bottom:10px;">🎬</div>
+        <div style="font-weight:800;font-size:16px;margin-bottom:6px;">No active orders</div>
+        <div style="font-size:13px;color:var(--muted);margin-bottom:16px;">Ready to get your video edited professionally?</div>
+        <button class="btn btn-primary" onclick="navigateTo('client-new')">Submit Your First Video</button>
+      </div>`;
+      return;
+    }
+    active.innerHTML = `<div class="section-label">Active Orders</div>` +
+      snap.docs.map(d=> orderCardHtml({id:d.id,...d.data()})).join('');
+  });
+  unsubListeners.push(unsub);
+}
+
+function orderCardHtml(order){
+  const idx = STATUS_IDX[order.status]||0;
+  const pct = Math.round((idx/(STATUS_STEPS.length-1))*100);
+  const hasLive = order.sessionActive;
+  return `<div class="order-card" onclick="navigateTo('order-detail',{orderId:'${order.id}'})">
+    <div class="oc-top">
+      <div>
+        <div class="oc-title">${order.projectTitle||'Untitled Project'}</div>
+        <div class="oc-type">${order.videoType||''} · ${fmtPrice(order.price||0)}</div>
+      </div>
+      ${hasLive ? `<span class="pill p-live">● LIVE</span>` : pillHtml(order.status)}
+    </div>
+    <div class="oc-bar"><div class="oc-fill" style="width:${pct}%"></div></div>
+    <div class="oc-bottom">
+      <div class="oc-editor">
+        <div class="oc-av">${order.editorName?order.editorName[0]:'?'}</div>
+        <span>${order.editorName||'Awaiting editor'}</span>
+      </div>
+      <span style="font-size:11px;color:var(--muted);">${fmtDate(order.createdAt)}</span>
+    </div>
+  </div>`;
+}
+
+async function renderClientOrders(mc){
+  mc.innerHTML = `<div class="page">
+    <div class="page-title">My Orders</div>
+    <div class="page-sub">All your video projects</div>
+    <div id="orders-list"><div class="loader">Loading...</div></div>
+  </div>`;
+  const q = query(collection(db,'orders'), where('clientId','==',currentUser.uid), orderBy('createdAt','desc'));
+  const unsub = onSnapshot(q, snap=>{
+    const el = $('orders-list');
+    if(!el) return;
+    if(snap.empty){ el.innerHTML=`<div class="empty-state"><div class="empty-icon">📦</div><div class="empty-title">No orders yet</div><div class="empty-sub">Submit your first video to get started</div></div>`; return; }
+    el.innerHTML = snap.docs.map(d=> orderCardHtml({id:d.id,...d.data()})).join('');
+  });
+  unsubListeners.push(unsub);
+}
+
+// ─── NEW ORDER FORM ─────────────────────────────────────────
+let newOrderData = {};
+let orderStep = 1;
+
+function renderNewOrder(mc){
+  orderStep = 1;
+  newOrderData = {};
+  mc.innerHTML = `<div class="page">
+    <div class="page-title">New Order</div>
+    <div class="page-sub">Tell us about your video</div>
+    <div class="step-indicator" id="step-dots">
+      <div class="si-dot on"></div>
+      <div class="si-dot"></div>
+      <div class="si-dot"></div>
+      <div class="si-dot"></div>
+    </div>
+    <div id="order-form-wrap"></div>
+  </div>`;
+  renderOrderStep();
+}
+
+function renderOrderStep(){
+  const wrap = $('order-form-wrap');
+  const dots = $('step-dots')?.children;
+  if(dots) [...dots].forEach((d,i)=>{ d.className = 'si-dot'+(i===orderStep-1?' on':''); });
+
+  if(orderStep===1){
+    wrap.innerHTML = `
+      <div class="card">
+        <div class="section-label">Project Details</div>
+        <div class="inp-label">Client / Channel Name</div>
+        <input class="inp" id="o-client" placeholder="e.g. TechWithRamesh" value="${newOrderData.clientName||''}"/>
+        <div class="inp-label">Project Title</div>
+        <input class="inp" id="o-title" placeholder="e.g. iPhone 15 Review Video" value="${newOrderData.projectTitle||''}"/>
+        <div class="inp-label">Video Type</div>
+        <select class="inp" id="o-type">
+          <option value="">Select type...</option>
+          ${['YouTube Tutorial','Instagram Reels','YouTube Shorts','Podcast Edit','Meta Ad','Corporate Video','Wedding Film','Documentary'].map(t=>`<option ${newOrderData.videoType===t?'selected':''}>${t}</option>`).join('')}
+        </select>
+        <div class="inp-label">Video Length (raw footage)</div>
+        <select class="inp" id="o-rawlen">
+          <option value="">Select...</option>
+          ${['Under 15 min','15-30 min','30-60 min','1-2 hours','2+ hours'].map(t=>`<option ${newOrderData.rawLength===t?'selected':''}>${t}</option>`).join('')}
+        </select>
+      </div>
+      <button class="btn btn-primary" onclick="orderNext1()">Continue →</button>`;
+  } else if(orderStep===2){
+    const plans = [
+      {name:'⚡ 4-Hour Rush',desc:'1 min video, delivered in 4 hours',price:1499,key:'rush'},
+      {name:'Premium — Under 1 min',desc:'Short form content',price:799,key:'p1'},
+      {name:'Premium — 1–5 min',desc:'Standard YouTube/social video',price:1499,key:'p2'},
+      {name:'Premium — 5–15 min',desc:'Long form content',price:2499,key:'p3'},
+      {name:'Premium — 15–30 min',desc:'Extended videos & docs',price:3999,key:'p4'},
+      {name:'Premium — 30–60 min',desc:'Full length videos',price:5999,key:'p5'},
+    ];
+    wrap.innerHTML = `
+      <div class="section-label">Choose Your Plan</div>
+      ${plans.map(p=>`
+        <div class="plan-option ${newOrderData.planKey===p.key?'selected':''}" onclick="selectPlan('${p.key}',${p.price},'${p.name}')">
+          <div class="plan-top">
+            <div class="plan-name">${p.name}</div>
+            <div class="plan-price">₹${p.price.toLocaleString('en-IN')}</div>
+          </div>
+          <div class="plan-desc">${p.desc}</div>
+        </div>`).join('')}
+      <div class="card" style="margin-top:8px;">
+        <div class="section-label">Add-ons</div>
+        ${[['Subtitles','sub',500],['Thumbnail','thumb',800],['Extra Revision','rev',600],['Intro/Outro','intro',1200],['Vertical Recut','vert',700]].map(([n,k,p])=>`
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);">
+            <div>
+              <div style="font-size:13px;font-weight:600;">${n}</div>
+              <div style="font-size:11px;color:var(--muted);">+₹${p}</div>
+            </div>
+            <label style="position:relative;width:44px;height:24px;">
+              <input type="checkbox" id="add-${k}" ${(newOrderData.addons||[]).includes(k)?'checked':''} style="opacity:0;width:0;height:0;" onchange="toggleAddon('${k}',${p})"/>
+              <span id="tog-${k}" style="position:absolute;inset:0;background:${(newOrderData.addons||[]).includes(k)?'var(--red)':'#222'};border-radius:12px;cursor:pointer;transition:background 0.2s;"></span>
+              <span id="tknob-${k}" style="position:absolute;top:3px;left:${(newOrderData.addons||[]).includes(k)?'22px':'3px'};width:18px;height:18px;background:#fff;border-radius:50%;transition:left 0.2s;"></span>
+            </label>
+          </div>`).join('')}
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-ghost" onclick="orderStep=1;renderOrderStep()">← Back</button>
+        <button class="btn btn-primary" onclick="orderNext2()">Continue →</button>
+      </div>`;
+  } else if(orderStep===3){
+    wrap.innerHTML = `
+      <div class="card">
+        <div class="section-label">Style & Instructions</div>
+        <div class="inp-label">Overall Mood</div>
+        <select class="inp" id="o-mood">
+          <option value="">Select mood...</option>
+          ${['Energetic & Hype','Cinematic & Epic','Professional','Fun & Playful','Emotional','Minimal & Clean','Dark & Moody','Warm & Natural'].map(t=>`<option ${newOrderData.mood===t?'selected':''}>${t}</option>`).join('')}
+        </select>
+        <div class="inp-label">Editing Pace</div>
+        <select class="inp" id="o-pace">
+          <option value="">Select pace...</option>
+          ${['Very fast (TikTok style)','Fast paced','Medium paced','Slow and cinematic'].map(t=>`<option ${newOrderData.pace===t?'selected':''}>${t}</option>`).join('')}
+        </select>
+        <div class="inp-label">Music Preference</div>
+        <select class="inp" id="o-music">
+          <option value="">Select...</option>
+          ${['Upbeat & energetic','Cinematic','Chill lo-fi','No music','I will provide'].map(t=>`<option ${newOrderData.music===t?'selected':''}>${t}</option>`).join('')}
+        </select>
+        <div class="inp-label">Reference Video (YouTube link)</div>
+        <input class="inp" id="o-ref" placeholder="https://youtube.com/..." value="${newOrderData.reference||''}"/>
+        <div class="inp-label">Special Instructions</div>
+        <textarea class="inp" id="o-notes" rows="4" placeholder="Any specific requirements, things to cut, logos, text overlays...">${newOrderData.notes||''}</textarea>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-ghost" onclick="orderStep=2;renderOrderStep()">← Back</button>
+        <button class="btn btn-primary" onclick="orderNext3()">Continue →</button>
+      </div>`;
+  } else if(orderStep===4){
+    const total = (newOrderData.price||0) + (newOrderData.addonTotal||0);
+    wrap.innerHTML = `
+      <div class="card" style="border-color:rgba(201,168,76,0.3);">
+        <div class="section-label" style="color:var(--gold);">Order Summary</div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:10px;">
+          <div style="font-size:15px;font-weight:800;">${newOrderData.projectTitle}</div>
+        </div>
+        ${[['Plan',newOrderData.planName+' — '+fmtPrice(newOrderData.price||0)],['Type',newOrderData.videoType],['Mood',newOrderData.mood||'Not specified'],['Pace',newOrderData.pace||'Not specified'],['Music',newOrderData.music||'Not specified']].map(([k,v])=>`
+          <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px;">
+            <span style="color:var(--muted);">${k}</span>
+            <span style="font-weight:600;">${v||'-'}</span>
+          </div>`).join('')}
+        ${newOrderData.addons?.length ? `<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px;"><span style="color:var(--muted);">Add-ons</span><span style="font-weight:600;">${newOrderData.addons.join(', ')}</span></div>` : ''}
+        <div style="display:flex;justify-content:space-between;padding:12px 0 0;font-size:18px;font-weight:900;">
+          <span>Total</span>
+          <span style="color:var(--red);">${fmtPrice(total)}</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="section-label">How to Pay</div>
+        <div style="font-size:13px;color:var(--muted);line-height:1.7;">Pay via UPI after submitting. Our team will confirm payment and assign your editor within 30 minutes.</div>
+        <div style="margin-top:10px;font-size:14px;font-weight:700;">UPI ID: vidcrew@upi</div>
+      </div>
+      <div id="submit-error" style="color:var(--red);font-size:13px;text-align:center;margin-bottom:8px;display:none;"></div>
+      <button class="btn btn-primary" id="submit-btn" onclick="submitOrder()">✅ Submit Order</button>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-ghost" onclick="orderStep=3;renderOrderStep()">← Back</button>
+      </div>`;
+  }
+}
+
+window.orderNext1 = function(){
+  const client = $('o-client').value.trim();
+  const title = $('o-title').value.trim();
+  const type = $('o-type').value;
+  const raw = $('o-rawlen').value;
+  if(!title||!type){ toast('Fill in all required fields'); return; }
+  Object.assign(newOrderData,{clientName:client,projectTitle:title,videoType:type,rawLength:raw});
+  orderStep=2; renderOrderStep();
+};
+window.selectPlan = function(key,price,name){
+  newOrderData.planKey=key; newOrderData.price=price; newOrderData.planName=name;
+  document.querySelectorAll('.plan-option').forEach(el=>el.classList.remove('selected'));
+  document.querySelector(`[onclick*="${key}"]`)?.classList.add('selected');
+};
+window.toggleAddon = function(key,price){
+  if(!newOrderData.addons) newOrderData.addons=[];
+  if(!newOrderData.addonPrices) newOrderData.addonPrices={};
+  const idx = newOrderData.addons.indexOf(key);
+  const tog = $('tog-'+key), knob = $('tknob-'+key);
+  if(idx>-1){
+    newOrderData.addons.splice(idx,1);
+    newOrderData.addonTotal = (newOrderData.addonTotal||0) - price;
+    if(tog) tog.style.background='#222';
+    if(knob) knob.style.left='3px';
+  } else {
+    newOrderData.addons.push(key);
+    newOrderData.addonTotal = (newOrderData.addonTotal||0) + price;
+    if(tog) tog.style.background='var(--red)';
+    if(knob) knob.style.left='22px';
+  }
+};
+window.orderNext2 = function(){
+  if(!newOrderData.planKey){ toast('Please select a plan'); return; }
+  orderStep=3; renderOrderStep();
+};
+window.orderNext3 = function(){
+  Object.assign(newOrderData,{
+    mood: $('o-mood').value,
+    pace: $('o-pace').value,
+    music: $('o-music').value,
+    reference: $('o-ref').value.trim(),
+    notes: $('o-notes').value.trim()
+  });
+  orderStep=4; renderOrderStep();
+};
+window.submitOrder = async function(){
+  const btn = $('submit-btn');
+  btn.disabled=true; btn.textContent='Submitting...';
+  try{
+    const total = (newOrderData.price||0)+(newOrderData.addonTotal||0);
+    const order = {
+      ...newOrderData,
+      clientId: currentUser.uid,
+      clientName: currentUser.displayName,
+      clientEmail: currentUser.email,
+      clientPhoto: currentUser.photoURL||'',
+      totalPrice: total,
+      status: 'submitted',
+      sessionActive: false,
+      sessionRoom: '',
+      editorId: '',
+      editorName: '',
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp()
+    };
+    const ref = await addDoc(collection(db,'orders'), order);
+    toast('Order submitted! 🎉');
+    setTimeout(()=> navigateTo('order-detail',{orderId:ref.id}), 800);
+  }catch(e){
+    const err = $('submit-error');
+    if(err){ err.textContent='Error: '+e.message; err.style.display='block'; }
+    btn.disabled=false; btn.textContent='Submit Order';
+  }
+};
+
+// ─── ORDER DETAIL ─────────────────────────────────────────────
+function renderOrderDetail(mc, orderId){
+  mc.innerHTML = `<div class="back-btn" onclick="navigateTo('client-orders')">← Back</div><div class="page" style="margin-top:0;padding-top:8px;"><div id="od-content"><div class="loader">Loading...</div></div></div>`;
+  const unsub = onSnapshot(doc(db,'orders',orderId), snap=>{
+    const el = $('od-content');
+    if(!el) return;
+    if(!snap.exists()){ el.innerHTML='<div class="loader">Order not found</div>'; return; }
+    const o = {id:snap.id,...snap.data()};
+    const idx = STATUS_IDX[o.status]||0;
+    el.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px;">
+        <div>
+          <div style="font-size:20px;font-weight:900;">${o.projectTitle}</div>
+          <div style="font-size:13px;color:var(--muted);margin-top:2px;">${o.videoType} · ${fmtPrice(o.totalPrice||o.price||0)}</div>
+        </div>
+        ${pillHtml(o.status)}
+      </div>
+      <div class="steps">
+        ${STATUS_STEPS.map((s,i)=>`
+          <div class="step ${i<idx?'done':i===idx?'active':''}">
+            <div class="step-dot">${i<idx?'✓':i+1}</div>
+            <div class="step-lb">${s}</div>
+          </div>`).join('')}
+      </div>
+      ${o.sessionActive ? `
+        <div style="background:rgba(230,59,46,0.1);border:1px solid rgba(230,59,46,0.3);border-radius:14px;padding:14px;margin-bottom:14px;text-align:center;">
+          <div style="font-size:22px;margin-bottom:8px;">🔴</div>
+          <div style="font-weight:800;font-size:16px;margin-bottom:4px;">Live Session Active</div>
+          <div style="font-size:13px;color:var(--muted);margin-bottom:14px;">Your editor is ready. Join now to watch and guide the editing live.</div>
+          <button class="btn btn-primary" style="margin:0;" onclick="navigateTo('live-session',{room:'${o.sessionRoom}',orderId:'${o.id}',role:'client'})">🎥 Join Live Session</button>
+        </div>` : `
+        <div class="card">
+          <div style="text-align:center;padding:10px 0;">
+            <div style="font-size:32px;margin-bottom:8px;">⏳</div>
+            <div style="font-weight:700;margin-bottom:4px;">${o.status==='submitted'?'Waiting for editor assignment':'Editor is working on your video'}</div>
+            <div style="font-size:12px;color:var(--muted);">We'll notify you when a live session starts</div>
+          </div>
+        </div>`}
+      <div class="card">
+        <div class="section-label">Project Brief</div>
+        ${[['Plan',o.planName],['Mood',o.mood||'-'],['Pace',o.pace||'-'],['Music',o.music||'-'],['Reference',o.reference||'-'],['Special Instructions',o.notes||'-']].map(([k,v])=>`
+          <div style="display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);">
+            <span style="font-size:12px;color:var(--muted);min-width:90px;flex-shrink:0;">${k}</span>
+            <span style="font-size:13px;font-weight:600;">${v}</span>
+          </div>`).join('')}
+      </div>
+      ${o.editorName ? `
+        <div class="card">
+          <div class="section-label">Your Editor</div>
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div style="width:44px;height:44px;border-radius:50%;background:var(--bg3);border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;">${o.editorName[0]}</div>
+            <div>
+              <div style="font-weight:800;font-size:15px;">${o.editorName}</div>
+              <div style="font-size:12px;color:var(--muted);">Vidcrew Editor</div>
+            </div>
+            <button class="btn btn-ghost btn-sm" style="margin-left:auto;" onclick="navigateTo('client-chat',{orderId:'${o.id}'})">💬 Chat</button>
+          </div>
+        </div>` : ''}
+      <div style="font-size:11px;color:var(--muted);text-align:center;margin-top:8px;">Order ID: ${o.id}</div>`;
+  });
+  unsubListeners.push(unsub);
+}
+
+// ─── LIVE SESSION ──────────────────────────────────────────────
+function renderLiveSession(mc, {room, orderId, role}){
+  mc.innerHTML = `
+    <div class="live-bar">
+      <div class="live-bar-left"><div class="live-dot"></div> LIVE SESSION</div>
+      <button class="btn btn-ghost btn-sm" style="border-color:rgba(255,255,255,0.3);color:#fff;" onclick="leaveSession('${orderId}','${role}')">Leave</button>
+    </div>
+    <div id="jitsi-container"></div>`;
+  // Embed Jitsi
+  const container = $('jitsi-container');
+  const roomName = 'vidcrew-'+room;
+  const iframe = document.createElement('iframe');
+  iframe.src = `https://meet.jit.si/${roomName}#userInfo.displayName="${encodeURIComponent(currentUser.displayName)}"&config.startWithVideoMuted=false&config.startWithAudioMuted=false&interfaceConfig.TOOLBAR_BUTTONS=["microphone","camera","desktop","chat","tileview","hangup"]`;
+  iframe.allow = 'camera; microphone; display-capture; fullscreen';
+  iframe.allowFullscreen = true;
+  container.appendChild(iframe);
+}
+
+window.leaveSession = async function(orderId, role){
+  if(role==='editor'){
+    await updateDoc(doc(db,'orders',orderId),{sessionActive:false});
+  }
+  navigateTo(role==='editor'?'editor-job-detail':'order-detail', {orderId});
+};
+
+// ─── CLIENT CHAT ──────────────────────────────────────────────
+function renderClientChat(mc, {orderId}={}){
+  if(!orderId){
+    mc.innerHTML = `<div class="page">
+      <div class="page-title">Messages</div>
+      <div id="chat-order-list"><div class="loader">Loading...</div></div>
+    </div>`;
+    const q = query(collection(db,'orders'), where('clientId','==',currentUser.uid), orderBy('createdAt','desc'));
+    onSnapshot(q, snap=>{
+      const el = $('chat-order-list');
+      if(!el) return;
+      if(snap.empty){ el.innerHTML=`<div class="empty-state"><div class="empty-icon">💬</div><div class="empty-title">No chats yet</div><div class="empty-sub">Submit an order to start chatting with your editor</div></div>`; return; }
+      el.innerHTML = snap.docs.map(d=>{
+        const o = d.data();
+        return `<div class="card-sm" style="cursor:pointer;" onclick="navigateTo('client-chat',{orderId:'${d.id}'})">
+          <div style="font-weight:700;">${o.projectTitle}</div>
+          <div style="font-size:12px;color:var(--muted);">${o.editorName||'Awaiting editor'}</div>
+        </div>`;
+      }).join('');
+    });
+    return;
+  }
+  mc.innerHTML = `
+    <div class="back-btn" onclick="navigateTo('client-chat')">← Back</div>
+    <div style="margin-top:0;height:calc(100vh - 130px);display:flex;flex-direction:column;">
+      <div class="chat-msgs" id="chat-msgs"></div>
+      <div class="chat-input-wrap">
+        <input class="chat-inp" id="chat-inp" placeholder="Message..." onkeydown="if(event.key==='Enter')sendMsg('${orderId}')"/>
+        <button class="chat-send" onclick="sendMsg('${orderId}')">↑</button>
+      </div>
+    </div>`;
+  const q = query(collection(db,'orders',orderId,'messages'), orderBy('createdAt','asc'));
+  const unsub = onSnapshot(q, snap=>{
+    const el = $('chat-msgs');
+    if(!el) return;
+    el.innerHTML = snap.docs.map(d=>{
+      const m = d.data();
+      const isMe = m.senderId === currentUser.uid;
+      return `<div>
+        <div class="msg ${isMe?'msg-me':'msg-them'}">${m.text}</div>
+        <div class="msg-time" style="text-align:${isMe?'right':'left'}">${fmtDate(m.createdAt)}</div>
+      </div>`;
+    }).join('');
+    el.scrollTop = el.scrollHeight;
+  });
+  unsubListeners.push(unsub);
+}
+
+window.sendMsg = async function(orderId){
+  const inp = $('chat-inp');
+  const text = inp.value.trim();
+  if(!text) return;
+  inp.value='';
+  await addDoc(collection(db,'orders',orderId,'messages'),{
+    text, senderId:currentUser.uid, senderName:currentUser.displayName, createdAt:serverTimestamp()
+  });
+};
+
+// ─── PROFILE ──────────────────────────────────────────────────
+function renderProfile(mc){
+  mc.innerHTML = `<div class="page">
+    <div style="text-align:center;padding:30px 0 20px;">
+      <img src="${currentUser.photoURL||''}" style="width:80px;height:80px;border-radius:50%;border:3px solid var(--border);margin-bottom:12px;" onerror="this.style.display='none'"/>
+      <div style="font-size:20px;font-weight:900;">${currentUser.displayName||'User'}</div>
+      <div style="font-size:13px;color:var(--muted);margin-top:3px;">${currentUser.email}</div>
+      <div class="role-badge rb-${userRole}" style="display:inline-flex;margin-top:10px;">${userRole.charAt(0).toUpperCase()+userRole.slice(1)}</div>
+    </div>
+    <button class="btn btn-ghost" onclick="doSignOut()">Sign Out</button>
+  </div>`;
+}
+
+window.doSignOut = async function(){
+  await signOut(auth);
+};
+
+// ══════════════════════════════════════════════════════════════
+// EDITOR VIEWS
+// ══════════════════════════════════════════════════════════════
+
+async function renderEditorJobs(mc){
+  mc.innerHTML = `<div class="page">
+    <div class="page-title">My Jobs</div>
+    <div class="page-sub">Projects assigned to you</div>
+    <div id="ej-list"><div class="loader">Loading...</div></div>
+  </div>`;
+  const q = query(collection(db,'orders'), where('editorId','==',currentUser.uid), orderBy('createdAt','desc'));
+  const unsub = onSnapshot(q, snap=>{
+    const el = $('ej-list');
+    if(!el) return;
+    if(snap.empty){ el.innerHTML=`<div class="empty-state"><div class="empty-icon">🎬</div><div class="empty-title">No jobs yet</div><div class="empty-sub">Jobs assigned to you will appear here</div></div>`; return; }
+    el.innerHTML = snap.docs.map(d=>{
+      const o={id:d.id,...d.data()};
+      return `<div class="order-card" onclick="navigateTo('editor-job-detail',{orderId:'${o.id}'})">
+        <div class="oc-top">
+          <div><div class="oc-title">${o.projectTitle}</div><div class="oc-type">${o.clientName} · ${o.videoType}</div></div>
+          ${pillHtml(o.status)}
+        </div>
+        <div style="font-size:12px;color:var(--muted);">${fmtDate(o.createdAt)}</div>
+      </div>`;
+    }).join('');
+  });
+  unsubListeners.push(unsub);
+}
+
+function renderEditorJobDetail(mc, orderId){
+  mc.innerHTML = `<div class="back-btn" onclick="navigateTo('editor-jobs')">← Back</div><div class="page" style="margin-top:0;padding-top:8px;"><div id="ejd-content"><div class="loader">Loading...</div></div></div>`;
+  const unsub = onSnapshot(doc(db,'orders',orderId), snap=>{
+    const el = $('ejd-content');
+    if(!el) return;
+    if(!snap.exists()){ el.innerHTML='Not found'; return; }
+    const o={id:snap.id,...snap.data()};
+    const nextStatuses = {assigned:'in_progress',in_progress:'review',review:'delivered'};
+    const nextLabel = {assigned:'Start Editing',in_progress:'Send for Review',review:'Mark Delivered'};
+    el.innerHTML = `
+      <div style="font-size:20px;font-weight:900;margin-bottom:4px;">${o.projectTitle}</div>
+      <div style="font-size:13px;color:var(--muted);margin-bottom:16px;">${o.clientName} · ${o.videoType}</div>
+      ${pillHtml(o.status)}
+      <div class="divider"></div>
+      <div class="card">
+        <div class="section-label">Client Brief</div>
+        ${[['Plan',o.planName],['Video Type',o.videoType],['Mood',o.mood||'-'],['Pace',o.pace||'-'],['Music',o.music||'-'],['Reference',o.reference||'-'],['Raw Length',o.rawLength||'-'],['Instructions',o.notes||'-']].map(([k,v])=>`
+          <div style="display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);">
+            <span style="font-size:12px;color:var(--muted);min-width:90px;flex-shrink:0;">${k}</span>
+            <span style="font-size:13px;font-weight:600;">${v}</span>
+          </div>`).join('')}
+      </div>
+      <div class="card" style="background:rgba(230,59,46,0.05);border-color:rgba(230,59,46,0.2);">
+        <div class="section-label" style="color:var(--red);">Live Session</div>
+        ${o.sessionActive ? `
+          <div style="font-size:13px;margin-bottom:12px;">Session is active. Client may join at any time.</div>
+          <button class="btn btn-primary" onclick="navigateTo('live-session',{room:'${o.sessionRoom}',orderId:'${o.id}',role:'editor'})">Rejoin Live Session 🔴</button>
+          <button class="btn btn-ghost" onclick="endSession('${o.id}')">End Session</button>
+        ` : `
+          <div style="font-size:13px;color:var(--muted);margin-bottom:12px;">Start a live session so the client can watch you edit in real time and give feedback.</div>
+          <button class="btn btn-primary" onclick="startSession('${o.id}')">🎥 Start Live Session</button>
+        `}
+      </div>
+      ${nextStatuses[o.status] ? `
+        <button class="btn btn-gold" onclick="updateStatus('${o.id}','${nextStatuses[o.status]}')">${nextLabel[o.status]} →</button>` : ''}
+      <button class="btn btn-ghost" onclick="navigateTo('client-chat',{orderId:'${o.id}'})">💬 Message Client</button>`;
+  });
+  unsubListeners.push(unsub);
+}
+
+window.startSession = async function(orderId){
+  const room = orderId.slice(-8);
+  await updateDoc(doc(db,'orders',orderId),{sessionActive:true, sessionRoom:room, updatedAt:serverTimestamp()});
+  toast('Session started! Client can now join.');
+  navigateTo('live-session',{room, orderId, role:'editor'});
+};
+window.endSession = async function(orderId){
+  await updateDoc(doc(db,'orders',orderId),{sessionActive:false, updatedAt:serverTimestamp()});
+  toast('Session ended');
+};
+window.updateStatus = async function(orderId, status){
+  await updateDoc(doc(db,'orders',orderId),{status, updatedAt:serverTimestamp()});
+  toast('Status updated to: '+STATUS_LABELS[status]);
+};
+
+async function renderEditorEarnings(mc){
+  mc.innerHTML = `<div class="page">
+    <div class="page-title">Earnings</div>
+    <div id="earn-content"><div class="loader">Loading...</div></div>
+  </div>`;
+  const q = query(collection(db,'orders'), where('editorId','==',currentUser.uid), where('status','==','delivered'));
+  const snap = await getDocs(q);
+  const total = snap.docs.reduce((a,d)=>{
+    const o = d.data();
+    return a + Math.round((o.totalPrice||o.price||0)*0.6); // 60% editor share
+  },0);
+  const el = $('earn-content');
+  if(!el) return;
+  el.innerHTML = `
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-num" style="color:var(--green);">${snap.docs.length}</div><div class="stat-lb">Delivered</div></div>
+      <div class="stat-card"><div class="stat-num" style="color:var(--gold);">${fmtPrice(total)}</div><div class="stat-lb">Total Earned</div></div>
+    </div>
+    <div class="card">
+      <div class="section-label">Payout Info</div>
+      <div style="font-size:13px;color:var(--muted);line-height:1.7;">Your share is 60% of each project. Payouts are processed by Romit every Sunday via UPI.</div>
+    </div>
+    ${snap.docs.map(d=>{
+      const o=d.data();
+      return `<div class="card-sm" style="display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <div style="font-weight:700;font-size:14px;">${o.projectTitle}</div>
+          <div style="font-size:11px;color:var(--muted);">${fmtDate(o.updatedAt)}</div>
+        </div>
+        <div style="font-weight:800;color:var(--green);">${fmtPrice(Math.round((o.totalPrice||o.price||0)*0.6))}</div>
+      </div>`;
+    }).join('')}`;
+}
+
+// ══════════════════════════════════════════════════════════════
+// ADMIN VIEWS
+// ══════════════════════════════════════════════════════════════
+
+async function renderAdminHome(mc){
+  mc.innerHTML = `<div class="page">
+    <div class="page-title">Mission Control ⚡</div>
+    <div class="page-sub">All orders — approve, assign, track</div>
+    <div id="admin-stats" class="stats-grid"></div>
+    <div id="admin-orders"><div class="loader">Loading...</div></div>
+  </div>`;
+
+  const q = query(collection(db,'orders'), orderBy('createdAt','desc'));
+  const unsub = onSnapshot(q, snap=>{
+    const statsEl = $('admin-stats');
+    const ordersEl = $('admin-orders');
+    if(!statsEl) return;
+
+    const all = snap.docs.map(d=>({id:d.id,...d.data()}));
+    const total = all.reduce((a,o)=>a+(o.totalPrice||o.price||0),0);
+    const active = all.filter(o=>['assigned','in_progress','review'].includes(o.status)).length;
+
+    statsEl.innerHTML = `
+      <div class="stat-card"><div class="stat-num">${all.length}</div><div class="stat-lb">Total Orders</div></div>
+      <div class="stat-card"><div class="stat-num" style="color:var(--red);">${active}</div><div class="stat-lb">Active</div></div>
+      <div class="stat-card"><div class="stat-num" style="color:var(--green);">${all.filter(o=>o.status==='delivered').length}</div><div class="stat-lb">Delivered</div></div>
+      <div class="stat-card"><div class="stat-num" style="color:var(--gold);">${fmtPrice(total)}</div><div class="stat-lb">Revenue</div></div>`;
+
+    ordersEl.innerHTML = all.map(o=>`
+      <div class="admin-order">
+        <div class="ao-top">
+          <div>
+            <div style="font-weight:800;font-size:14px;">${o.projectTitle}</div>
+            <div style="font-size:12px;color:var(--muted);">${o.clientName} · ${o.videoType}</div>
+          </div>
+          ${pillHtml(o.status)}
+        </div>
+        <div style="font-size:12px;color:var(--muted);">${fmtPrice(o.totalPrice||o.price||0)} · ${fmtDate(o.createdAt)}</div>
+        <div class="ao-actions">
+          ${o.status==='submitted' ? `<button class="btn btn-gold btn-sm" onclick="adminAssign('${o.id}')">Assign Editor</button>` : ''}
+          ${o.sessionActive ? `<button class="btn btn-primary btn-sm" onclick="navigateTo('live-session',{room:'${o.sessionRoom}',orderId:'${o.id}',role:'admin'})">Watch Live</button>` : ''}
+          <button class="btn btn-ghost btn-sm" onclick="navigateTo('order-detail',{orderId:'${o.id}'})">View</button>
+        </div>
+      </div>`).join('') || `<div class="empty-state"><div class="empty-icon">📭</div><div class="empty-title">No orders yet</div></div>`;
+  });
+  unsubListeners.push(unsub);
+}
+
+window.adminAssign = async function(orderId){
+  const name = prompt('Enter editor name:');
+  const email = prompt('Enter editor email (must be registered):');
+  if(!name||!email){ toast('Cancelled'); return; }
+  // Find editor uid from users collection
+  const usersSnap = await getDocs(query(collection(db,'users'), where('email','==',email)));
+  const editorId = usersSnap.empty ? email : usersSnap.docs[0].id;
+  await updateDoc(doc(db,'orders',orderId),{
+    editorId, editorName:name, status:'assigned', updatedAt:serverTimestamp()
+  });
+  toast('Assigned to '+name);
+};
+
+async function renderAdminRevenue(mc){
+  mc.innerHTML = `<div class="page">
+    <div class="page-title">Revenue</div>
+    <div id="rev-content"><div class="loader">Loading...</div></div>
+  </div>`;
+  const q = query(collection(db,'orders'), orderBy('createdAt','desc'));
+  const snap = await getDocs(q);
+  const all = snap.docs.map(d=>({id:d.id,...d.data()}));
+  const total = all.reduce((a,o)=>a+(o.totalPrice||o.price||0),0);
+  const delivered = all.filter(o=>o.status==='delivered').reduce((a,o)=>a+(o.totalPrice||o.price||0),0);
+  const el = $('rev-content');
+  if(!el) return;
+  el.innerHTML = `
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-num" style="color:var(--gold);">${fmtPrice(total)}</div><div class="stat-lb">Total Billed</div></div>
+      <div class="stat-card"><div class="stat-num" style="color:var(--green);">${fmtPrice(delivered)}</div><div class="stat-lb">Collected</div></div>
+      <div class="stat-card"><div class="stat-num" style="color:var(--red);">${fmtPrice(Math.round(delivered*0.4))}</div><div class="stat-lb">Vidcrew Share</div></div>
+      <div class="stat-card"><div class="stat-num">${all.length}</div><div class="stat-lb">Total Orders</div></div>
+    </div>
+    ${all.map(o=>`
+      <div class="card-sm" style="display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <div style="font-weight:700;font-size:13px;">${o.projectTitle}</div>
+          <div style="font-size:11px;color:var(--muted);">${o.clientName} · ${o.status}</div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-weight:800;color:var(--gold);">${fmtPrice(o.totalPrice||o.price||0)}</div>
+          <div style="font-size:10px;color:var(--muted);">${fmtDate(o.createdAt)}</div>
+        </div>
+      </div>`).join('')}`;
+}
+
+async function renderAdminTeam(mc){
+  mc.innerHTML = `<div class="page">
+    <div class="page-title">Team</div>
+    <div class="page-sub">Manage editors</div>
+    <button class="btn btn-gold" onclick="addEditor()">+ Add Editor</button>
+    <div id="team-list"><div class="loader">Loading...</div></div>
+  </div>`;
+  const snap = await getDocs(query(collection(db,'users'), where('role','==','editor')));
+  const el = $('team-list');
+  if(!el) return;
+  if(snap.empty){ el.innerHTML=`<div class="card" style="text-align:center;padding:20px;color:var(--muted);">No editors added yet. Add your editors above.</div>`; return; }
+  el.innerHTML = snap.docs.map(d=>{
+    const u=d.data();
+    return `<div class="card-sm" style="display:flex;align-items:center;gap:12px;">
+      <div style="width:40px;height:40px;border-radius:50%;background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;">${(u.name||'E')[0]}</div>
+      <div><div style="font-weight:700;">${u.name||'Editor'}</div><div style="font-size:12px;color:var(--muted);">${u.email}</div></div>
+    </div>`;
+  }).join('');
+}
+
+window.addEditor = async function(){
+  const name = prompt('Editor name:');
+  const email = prompt('Editor email:');
+  if(!name||!email){ return; }
+  await addDoc(collection(db,'users'),{name,email,role:'editor',addedAt:serverTimestamp()});
+  toast('Editor added');
+  renderAdminTeam($('main-content'));
+};
+
+</script>
+</body>
+</html>
